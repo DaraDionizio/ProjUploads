@@ -1,0 +1,54 @@
+
+services:
+
+  ftp:
+    image: delfer/alpine-ftp-server:latest
+    container_name: servidor-ftp
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:2121:21"
+      - "127.0.0.1:21000-21010:21000-21010"
+
+    environment:
+      USERS: "aluno|senha123|/home/aluno"
+      MIN_PORT: "21000"
+      MAX_PORT: "21010"
+      CONF_chroot_local_user: "YES"
+      CONF_allow_writeable_chroot: "YES"
+      CONF_write_enable: "YES"
+
+    volumes:
+      - ./dados:/home/aluno
+
+    networks:
+      - rede-ftp
+
+  filezilla:
+    image: jlesage/filezilla:latest
+    container_name: cliente-filezilla
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:5800:5800"
+
+    environment:
+      TZ: "America/Araguaina"
+      DISPLAY_WIDTH: "1440"
+      DISPLAY_HEIGHT: "900"
+
+    volumes:
+      - ./filezilla/config:/config
+      - ./filezilla/storage:/storage
+
+    depends_on:
+      - ftp
+
+    networks:
+      - rede-ftp
+
+networks:
+  rede-ftp:
+    driver: bridge
+
+
